@@ -1,38 +1,32 @@
 import Link from "next/link";
-import { connectDB } from "@/lib/db";
-import { User } from "@/models/User";
-import { LeaveRequest } from "@/models/LeaveRequest";
-import { PerformanceReview } from "@/models/PerformanceReview";
-import { Document } from "@/models/Document";
-import { ArrowRightIcon, CalendarIcon, DocumentIcon, PeopleIcon, ReviewIcon } from "@/components/Icons";
+import { getOverview } from "@/lib/reports";
+import { getActor } from "@/lib/auth";
+import { ArrowRightIcon, CalendarIcon, ChartIcon, DocumentIcon, PeopleIcon, ReviewIcon } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  await connectDB();
-  const [employees, pending, openReviews, documents] = await Promise.all([
-    User.countDocuments({ status: { $ne: "terminated" } }),
-    LeaveRequest.countDocuments({ status: "pending" }),
-    PerformanceReview.countDocuments({ status: { $ne: "completed" } }),
-    Document.countDocuments({}),
-  ]);
+  const actor = await getActor();
+  const overview = await getOverview();
+  const firstName = actor?.name.split(" ")[0] ?? "there";
 
   const stats = [
-    { label: "People on the roster", value: employees, href: "/directory", Icon: PeopleIcon, note: "Active and on leave" },
-    { label: "Leave requests awaiting review", value: pending, href: "/time-off", Icon: CalendarIcon, note: "Across all teams" },
-    { label: "Reviews in progress", value: openReviews, href: "/reviews", Icon: ReviewIcon, note: "Current cycle" },
-    { label: "Private documents", value: documents, href: "/documents", Icon: DocumentIcon, note: "Signed access only" },
+    { label: "People on the roster", value: overview.activeEmployees, href: "/directory", Icon: PeopleIcon, note: `${overview.totalEmployees} records in total` },
+    { label: "Leave requests awaiting review", value: overview.pendingRequests, href: "/time-off", Icon: CalendarIcon, note: "Across all teams" },
+    { label: "Reviews in progress", value: overview.openReviews, href: "/reviews", Icon: ReviewIcon, note: "Current cycle" },
+    { label: "Private documents", value: overview.documents, href: "/documents", Icon: DocumentIcon, note: "Signed access only" },
+    { label: "Onboarding completion", value: `${overview.onboardingCompletion}%`, href: "/onboarding", Icon: ChartIcon, note: "All checklist steps" },
   ];
 
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mb-7">
         <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#1f6b4f]">Workspace</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#152a20]">Good to see you.</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#152a20]">Good to see you, {firstName}.</h1>
         <p className="mt-1 text-sm text-[#6b776f]">A clear view of the things that need your attention today.</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map(({ label, value, href, Icon, note }) => (
           <Link key={label} href={href} className="group rounded-2xl border border-[#e2e6e1] bg-white p-5 shadow-[0_1px_2px_rgba(20,40,28,0.03)] transition hover:border-[#bcd3c4] hover:shadow-[0_4px_16px_rgba(20,40,28,0.06)]">
             <div className="mb-5 flex items-center justify-between">
