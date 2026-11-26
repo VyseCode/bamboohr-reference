@@ -28,6 +28,14 @@ export function iso(value: Date | null | undefined): string {
   return value ? new Date(value).toISOString() : "";
 }
 
+export async function teamMemberIds(managerId: string, cap = 1000): Promise<Types.ObjectId[]> {
+  const docs = await User.find({ manager: managerId })
+    .select("_id")
+    .limit(cap)
+    .lean() as Array<{ _id: Types.ObjectId }>;
+  return docs.map((doc) => doc._id);
+}
+
 export function tenureDays(startDate: Date): number {
   return Math.max(0, Math.floor((Date.now() - new Date(startDate).getTime()) / 86_400_000));
 }

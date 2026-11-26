@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/Skeleton";
 import { getActor } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { teamMemberIds } from "@/lib/queries";
+
 import { User } from "@/models/User";
 import { OnboardingTask } from "@/models/OnboardingTask";
 import { hydrateTasks, type LeanTask } from "@/lib/tasks";
@@ -18,7 +20,7 @@ async function OnboardingContent() {
   if (!actor) return null;
   await connectDB();
   const filter = actor.role === "employee" ? { employee: actor.id }
-    : actor.role === "manager" ? { employee: { $in: await User.distinct("_id", { manager: actor.id }) } }
+    : actor.role === "manager" ? { employee: { $in: await teamMemberIds(actor.id) } }
     : {};
   const docs = await OnboardingTask.find(filter).sort({ dueDate: 1 }).limit(100).lean();
   const employeeFilter = actor.role === "admin" ? { status: { $ne: "terminated" } }

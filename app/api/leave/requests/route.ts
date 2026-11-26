@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { getActor } from "@/lib/auth";
 import { fail, handleError, ok, paginated, paginationFrom, readJson } from "@/lib/api";
 import { connectDB } from "@/lib/db";
+import { teamMemberIds } from "@/lib/queries";
 import { User } from "@/models/User";
 import { LeaveBalance } from "@/models/LeaveBalance";
 import { LeaveRequest } from "@/models/LeaveRequest";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
 
   const filter: Record<string, unknown> = {};
   if (scope === "mine") filter.user = actor.id;
-  else if (scope === "team") filter.user = { $in: await User.distinct("_id", { manager: actor.id }) };
+  else if (scope === "team") filter.user = { $in: await teamMemberIds(actor.id) };
   if (status) filter.status = status;
   if (type) filter.type = type;
 

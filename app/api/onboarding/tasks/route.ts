@@ -2,6 +2,8 @@ import { Types } from "mongoose";
 import { getActor } from "@/lib/auth";
 import { fail, handleError, ok, paginated, paginationFrom, readJson } from "@/lib/api";
 import { connectDB } from "@/lib/db";
+import { teamMemberIds } from "@/lib/queries";
+
 import { User } from "@/models/User";
 import { OnboardingTask } from "@/models/OnboardingTask";
 import { taskCreateSchema } from "@/lib/schemas";
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
 
   const filter: Record<string, unknown> = {};
   if (requested === "mine") filter.employee = actor.id;
-  else if (requested === "team") filter.employee = { $in: await User.distinct("_id", { manager: actor.id }) };
+  else if (requested === "team") filter.employee = { $in: await teamMemberIds(actor.id) };
   if (employeeId && Types.ObjectId.isValid(employeeId)) {
     if (actor.role === "employee" && employeeId !== actor.id) return fail("You can only view your own tasks", 403);
     filter.employee = employeeId;

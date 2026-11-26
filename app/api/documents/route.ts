@@ -3,6 +3,8 @@ import { Types } from "mongoose";
 import { getActor } from "@/lib/auth";
 import { fail, handleError, ok, paginated, paginationFrom, readJson } from "@/lib/api";
 import { connectDB } from "@/lib/db";
+import { teamMemberIds } from "@/lib/queries";
+
 import { User } from "@/models/User";
 import { Document } from "@/models/Document";
 import { documentCreateSchema } from "@/lib/schemas";
@@ -20,7 +22,7 @@ export async function GET(request: Request) {
   const { page, limit, skip } = paginationFrom(url.searchParams);
   const filter: Record<string, unknown> = {};
   if (actor.role === "employee") filter.owner = actor.id;
-  else if (actor.role === "manager") filter.owner = { $in: await User.distinct("_id", { manager: actor.id }) };
+  else if (actor.role === "manager") filter.owner = { $in: await teamMemberIds(actor.id) };
   if (category) filter.category = category;
   if (q) filter.name = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
   try {

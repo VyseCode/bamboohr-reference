@@ -22,7 +22,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "register"), 20, 60_000);
+  const limit = rateLimit(clientKey(request, "register"), 50, 60_000);
   if (!limit.allowed) return fail("Too many requests. Try again shortly.", 429);
   try {
     const body = schema.parse(await readJson(request));

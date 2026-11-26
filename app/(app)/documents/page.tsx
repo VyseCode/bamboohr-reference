@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/Skeleton";
 import { getActor } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { teamMemberIds } from "@/lib/queries";
+
 import { User } from "@/models/User";
 import { Document } from "@/models/Document";
 import { DOCUMENT_CATEGORIES } from "@/lib/constants";
@@ -22,7 +24,7 @@ async function DocumentsContent({ searchParams }: { searchParams: Promise<{ cate
   await connectDB();
   const filter: Record<string, unknown> = {};
   if (actor.role === "employee") filter.owner = actor.id;
-  else if (actor.role === "manager") filter.owner = { $in: await User.distinct("_id", { manager: actor.id }) };
+  else if (actor.role === "manager") filter.owner = { $in: await teamMemberIds(actor.id) };
   if (category) filter.category = category;
   const docs = await Document.find(filter).sort({ createdAt: -1 }).limit(100).lean();
   const employeeFilter = actor.role === "admin" ? { status: { $ne: "terminated" } }

@@ -13,7 +13,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const limit = rateLimit(clientKey(request, "login"), 30, 60_000);
+  const limit = rateLimit(clientKey(request, "login"), 100, 60_000);
   if (!limit.allowed) return fail("Too many login attempts. Try again shortly.", 429);
   try {
     const body = schema.parse(await readJson(request));

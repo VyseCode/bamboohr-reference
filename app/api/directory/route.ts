@@ -16,7 +16,7 @@ const filters = z.object({
 export async function GET(request: Request) {
   const actor = await getActor();
   if (!actor) return fail("Authentication required", 401);
-  const limitCheck = rateLimit(clientKey(request, "directory"), 60, 60_000);
+  const limitCheck = rateLimit(clientKey(request, "directory"), 200, 60_000);
   if (!limitCheck.allowed) return fail("Too many searches. Slow down a moment.", 429);
   const url = new URL(request.url);
   const parsed = filters.safeParse({
