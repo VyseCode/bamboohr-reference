@@ -257,7 +257,7 @@ async function main() {
     createdUsers[i].manager = i <= 9 ? createdUsers[0]._id : (headByDept[createdUsers[i].department] ?? createdUsers[0]._id);
   }
   // Edge fixtures: one orphan and one two-node manager cycle.
-  createdUsers[20].manager = null;
+  createdUsers[20].manager = new mongoose.Types.ObjectId();
   createdUsers[21].manager = createdUsers[22]._id;
   createdUsers[22].manager = createdUsers[21]._id;
   await User.bulkWrite(

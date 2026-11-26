@@ -15,7 +15,7 @@ export async function nextEmployeeNumber(): Promise<number> {
   const doc = await Sequence.findOneAndUpdate(
     { _id: "employee" },
     { $inc: { value: 1 } },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
+    { returnDocument: "after", upsert: true, setDefaultsOnInsert: true },
   ).lean();
   return (doc?.value ?? 1) as number;
 }
