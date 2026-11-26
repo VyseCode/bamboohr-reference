@@ -39,7 +39,7 @@ class SimulatedStorage implements StorageAdapter {
     const payload = `${key}|${ownerId}|${expires}`;
     const token = `v1.${expires}.${sign(payload)}`;
     return {
-      url: `/api/documents/access?key=${encodeURIComponent(key)}&token=${encodeURIComponent(token)}`,
+      url: `/api/documents/access?key=${encodeURIComponent(key)}&owner=${encodeURIComponent(ownerId)}&token=${encodeURIComponent(token)}`,
       token,
       expiresAt: new Date(expires).toISOString(),
     };
